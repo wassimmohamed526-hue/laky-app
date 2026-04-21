@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>حاسبة التواريخ</title>
+<!-- PWA -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#00d4ff">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="حاسبة التواريخ">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --card: #111827;
+    --card2: #1a2235;
+    --accent: #00d4ff;
+    --accent2: #ff6b35;
+    --accent3: #a78bfa;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --border: #1e2d45;
+    --success: #10b981;
+    --glow: 0 0 30px rgba(0,212,255,0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Tajawal', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 20px;
+    background-image:
+      radial-gradient(ellipse at 20% 20%, rgba(0,212,255,0.06) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 80%, rgba(167,139,250,0.06) 0%, transparent 50%),
+      radial-gradient(ellipse at 50% 50%, rgba(255,107,53,0.03) 0%, transparent 70%);
+  }
+
+  .container {
+    max-width: 800px;
+    margin: 0 auto;
+  }
+
+  header {
+    text-align: center;
+    padding: 40px 0 30px;
+    animation: fadeDown 0.6s ease;
+  }
+
+  .logo-icon {
+    font-size: 3rem;
+    margin-bottom: 10px;
+    display: block;
+    animation: pulse 3s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%,100% { transform: scale(1); filter: drop-shadow(0 0 8px rgba(0,212,255,0.5)); }
+    50% { transform: scale(1.05); filter: drop-shadow(0 0 20px rgba(0,212,255,0.8)); }
+  }
+
+  h1 {
+    font-size: 2.2rem;
+    font-weight: 900;
+    background: linear-gradient(135deg, var(--accent), var(--accent3));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: -0.5px;
+  }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: 0.95rem;
+    margin-top: 6px;
+    font-weight: 300;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 8px;
+    margin: 24px 0 20px;
+    background: var(--card);
+    border-radius: 16px;
+    padding: 6px;
+    border: 1px solid var(--border);
+  }
+
+  .tab {
+    flex: 1;
+    padding: 12px;
+    border: none;
+    border-radius: 12px;
+    background: transparent;
+    color: var(--muted);
+    font-family: 'Tajawal', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .tab.active {
+    background: linear-gradient(135deg, rgba(0,212,255,0.2), rgba(167,139,250,0.2));
+    color: var(--accent);
+    border: 1px solid rgba(0,212,255,0.3);
+    box-shadow: 0 0 20px rgba(0,212,255,0.1);
+  }
+
+  .tab:hover:not(.active) {
+    color: var(--text);
+    background: rgba(255,255,255,0.05);
+  }
+
+  .panel {
+    display: none;
+    animation: fadeIn 0.4s ease;
+  }
+
+  .panel.active { display: block; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 28px;
+    margin-bottom: 16px;
+    box-shadow: var(--glow);
+    transition: border-color 0.3s ease;
+  }
+
+  .card:hover {
+    border-color: rgba(0,212,255,0.2);
+  }
+
+  .card-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  label {
+    font-size: 0.85rem;
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  input[type="datetime-local"],
+  input[type="date"],
+  input[type="number"],
+  input[type="text"],
+  select {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 16px;
+    color: var(--text);
+    font-family: 'Tajawal', sans-serif;
+    font-size: 1rem;
+    outline: none;
+    transition: all 0.3s ease;
+    width: 100%;
+    direction: ltr;
+    text-align: right;
+  }
+
+  input:focus, select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(0,212,255,0.1);
+  }
+
+  input[type="datetime-local"]::-webkit-calendar-picker-indicator,
+  input[type="date"]::-webkit-calendar-picker-indicator {
+    filter: invert(1) opacity(0.5);
+    cursor: pointer;
+  }
+
+  .btn {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 14px;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    margin-top: 8px;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), #0080ff);
+    color: #000;
+    box-shadow: 0 4px 20px rgba(0,212,255,0.3);
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(0,212,255,0.4);
+  }
+
+  .btn-primary:active { transform: translateY(0); }
+
+  .btn-secondary {
+    background: linear-gradient(135deg, var(--accent2), #ff4500);
+    color: #fff;
+    box-shadow: 0 4px 20px rgba(255,107,53,0.3);
+  }
+
+  .btn-secondary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(255,107,53,0.4);
+  }
+
+  .results-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-top: 20px;
+  }
+
+  .result-box {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px 12px;
+    text-align: center;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .result-box::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent3));
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .result-box.filled::before { opacity: 1; }
+  .result-box.filled { border-color: rgba(0,212,255,0.25); }
+
+  .result-value {
+    font-size: 1.6rem;
+    font-weight: 900;
+    color: var(--accent);
+    direction: ltr;
+    display: block;
+    line-height: 1.2;
+  }
+
+  .result-label {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-top: 4px;
+    font-weight: 500;
+  }
+
+  /* Calculator */
+  .calc-display {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 16px;
+    text-align: left;
+    direction: ltr;
+    min-height: 90px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+  }
+
+  .calc-expression {
+    font-size: 0.9rem;
+    color: var(--muted);
+    min-height: 22px;
+    word-break: break-all;
+  }
+
+  .calc-result {
+    font-size: 2.4rem;
+    font-weight: 900;
+    color: var(--text);
+    word-break: break-all;
+    line-height: 1.2;
+  }
+
+  .calc-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+
+  .calc-btn {
+    padding: 18px;
+    border: none;
+    border-radius: 14px;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    background: var(--card2);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+
+  .calc-btn:hover {
+    background: #243050;
+    transform: translateY(-1px);
+    border-color: rgba(0,212,255,0.2);
+  }
+
+  .calc-btn:active { transform: scale(0.95); }
+
+  .calc-btn.op {
+    background: linear-gradient(135deg, rgba(0,212,255,0.15), rgba(0,212,255,0.05));
+    color: var(--accent);
+    border-color: rgba(0,212,255,0.2);
+  }
+
+  .calc-btn.equal {
+    background: linear-gradient(135deg, var(--accent), #0080ff);
+    color: #000;
+    border: none;
+    box-shadow: 0 4px 15px rgba(0,212,255,0.3);
+  }
+
+  .calc-btn.equal:hover { box-shadow: 0 6px 20px rgba(0,212,255,0.4); }
+
+  .calc-btn.clear {
+    background: linear-gradient(135deg, rgba(255,107,53,0.2), rgba(255,107,53,0.05));
+    color: var(--accent2);
+    border-color: rgba(255,107,53,0.2);
+  }
+
+  .calc-btn.zero { grid-column: span 2; }
+
+  .error-msg {
+    color: #f87171;
+    font-size: 0.85rem;
+    text-align: center;
+    margin-top: 12px;
+    min-height: 20px;
+  }
+
+  .summary-card {
+    background: linear-gradient(135deg, rgba(0,212,255,0.08), rgba(167,139,250,0.08));
+    border: 1px solid rgba(0,212,255,0.2);
+    border-radius: 16px;
+    padding: 18px;
+    margin-top: 16px;
+    text-align: center;
+  }
+
+  .summary-text {
+    font-size: 1rem;
+    color: var(--text);
+    font-weight: 500;
+    line-height: 1.7;
+  }
+
+  .highlight { color: var(--accent); font-weight: 800; }
+
+  @media (max-width: 500px) {
+    .form-row { grid-template-columns: 1fr; }
+    .results-grid { grid-template-columns: repeat(2, 1fr); }
+    h1 { font-size: 1.7rem; }
+    .calc-btn { padding: 14px; font-size: 1rem; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <span class="logo-icon">🗓️</span>
+    <h1>حاسبة التواريخ والأرقام</h1>
+    <p class="subtitle">احسب المدة بين تاريخين وأجرِ عمليات حسابية</p>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('dates')">📅 حساب المدة</button>
+    <button class="tab" onclick="switchTab('calc')">🔢 الحاسبة</button>
+  </div>
+
+  <!-- Date Duration Panel -->
+  <div class="panel active" id="panel-dates">
+    <div class="card">
+      <div class="card-title">⏱️ حدد التاريخين</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>📅 تاريخ البداية</label>
+          <input type="datetime-local" id="date1">
+        </div>
+        <div class="form-group">
+          <label>📅 تاريخ النهاية</label>
+          <input type="datetime-local" id="date2">
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="calcDuration()">⚡ احسب المدة</button>
+      <p class="error-msg" id="date-error"></p>
+    </div>
+
+    <div class="card" id="results-card" style="display:none">
+      <div class="card-title">📊 النتائج</div>
+      <div class="results-grid">
+        <div class="result-box" id="box-min">
+          <span class="result-value" id="res-minutes">—</span>
+          <div class="result-label">⏱️ دقيقة</div>
+        </div>
+        <div class="result-box" id="box-hr">
+          <span class="result-value" id="res-hours">—</span>
+          <div class="result-label">🕐 ساعة</div>
+        </div>
+        <div class="result-box" id="box-day">
+          <span class="result-value" id="res-days">—</span>
+          <div class="result-label">☀️ يوم</div>
+        </div>
+        <div class="result-box" id="box-wk">
+          <span class="result-value" id="res-weeks">—</span>
+          <div class="result-label">📆 أسبوع</div>
+        </div>
+        <div class="result-box" id="box-mo">
+          <span class="result-value" id="res-months">—</span>
+          <div class="result-label">🗓️ شهر</div>
+        </div>
+        <div class="result-box" id="box-yr">
+          <span class="result-value" id="res-years">—</span>
+          <div class="result-label">🌍 سنة</div>
+        </div>
+      </div>
+
+      <div class="summary-card" id="summary-card">
+        <div class="summary-text" id="summary-text"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Calculator Panel -->
+  <div class="panel" id="panel-calc">
+    <div class="card">
+      <div class="calc-display">
+        <div class="calc-expression" id="calc-expr"></div>
+        <div class="calc-result" id="calc-display">0</div>
+      </div>
+      <div class="calc-grid">
+        <button class="calc-btn clear" onclick="calcClear()">C</button>
+        <button class="calc-btn op" onclick="calcSign()">+/-</button>
+        <button class="calc-btn op" onclick="calcPercent()">%</button>
+        <button class="calc-btn op" onclick="calcOp('/')">÷</button>
+
+        <button class="calc-btn" onclick="calcNum('7')">7</button>
+        <button class="calc-btn" onclick="calcNum('8')">8</button>
+        <button class="calc-btn" onclick="calcNum('9')">9</button>
+        <button class="calc-btn op" onclick="calcOp('*')">×</button>
+
+        <button class="calc-btn" onclick="calcNum('4')">4</button>
+        <button class="calc-btn" onclick="calcNum('5')">5</button>
+        <button class="calc-btn" onclick="calcNum('6')">6</button>
+        <button class="calc-btn op" onclick="calcOp('-')">−</button>
+
+        <button class="calc-btn" onclick="calcNum('1')">1</button>
+        <button class="calc-btn" onclick="calcNum('2')">2</button>
+        <button class="calc-btn" onclick="calcNum('3')">3</button>
+        <button class="calc-btn op" onclick="calcOp('+')">+</button>
+
+        <button class="calc-btn zero" onclick="calcNum('0')">0</button>
+        <button class="calc-btn" onclick="calcDot()">.</button>
+        <button class="calc-btn equal" onclick="calcEqual()">=</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Set default dates
+  function setDefaults() {
+    const now = new Date();
+    const past = new Date(now - 30 * 24 * 60 * 60 * 1000);
+    document.getElementById('date2').value = toLocalISO(now);
+    document.getElementById('date1').value = toLocalISO(past);
+  }
+
+  function toLocalISO(d) {
+    const off = d.getTimezoneOffset() * 60000;
+    return new Date(d - off).toISOString().slice(0, 16);
+  }
+
+  setDefaults();
+
+  // Tab switching
+  function switchTab(tab) {
+    document.querySelectorAll('.tab').forEach((t, i) => t.classList.toggle('active', (i === 0 && tab === 'dates') || (i === 1 && tab === 'calc')));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('panel-' + tab).classList.add('active');
+  }
+
+  // Date duration calculator
+  function calcDuration() {
+    const d1 = new Date(document.getElementById('date1').value);
+    const d2 = new Date(document.getElementById('date2').value);
+    const err = document.getElementById('date-error');
+
+    if (!document.getElementById('date1').value || !document.getElementById('date2').value) {
+      err.textContent = '⚠️ يرجى إدخال التاريخين';
+      return;
+    }
+    if (isNaN(d1) || isNaN(d2)) {
+      err.textContent = '⚠️ تنسيق التاريخ غير صحيح';
+      return;
+    }
+
+    err.textContent = '';
+    const start = d1 < d2 ? d1 : d2;
+    const end = d1 < d2 ? d2 : d1;
+    const diffMs = end - start;
+
+    const totalMinutes = Math.floor(diffMs / 60000);
+    const totalHours = (diffMs / 3600000).toFixed(2);
+    const totalDays = Math.floor(diffMs / 86400000);
+    const totalWeeks = (totalDays / 7).toFixed(2);
+    const totalMonths = (totalDays / 30.4375).toFixed(2);
+    const totalYears = (totalDays / 365.25).toFixed(3);
+
+    const fmt = n => Number(n).toLocaleString('ar-EG');
+
+    document.getElementById('res-minutes').textContent = fmt(totalMinutes);
+    document.getElementById('res-hours').textContent = fmt(totalHours);
+    document.getElementById('res-days').textContent = fmt(totalDays);
+    document.getElementById('res-weeks').textContent = fmt(totalWeeks);
+    document.getElementById('res-months').textContent = fmt(totalMonths);
+    document.getElementById('res-years').textContent = fmt(totalYears);
+
+    document.querySelectorAll('.result-box').forEach(b => b.classList.add('filled'));
+
+    // Summary
+    const yrs = Math.floor(totalDays / 365.25);
+    const remainDays = Math.floor(totalDays - yrs * 365.25);
+    const mos = Math.floor(remainDays / 30.4375);
+    const days = Math.floor(remainDays - mos * 30.4375);
+
+    let sumParts = [];
+    if (yrs > 0) sumParts.push(`<span class="highlight">${yrs}</span> سنة`);
+    if (mos > 0) sumParts.push(`<span class="highlight">${mos}</span> شهر`);
+    if (days > 0) sumParts.push(`<span class="highlight">${days}</span> يوم`);
+    if (sumParts.length === 0) sumParts.push(`<span class="highlight">${totalMinutes}</span> دقيقة`);
+
+    document.getElementById('summary-text').innerHTML = '📌 المدة الإجمالية: ' + sumParts.join(' و ');
+    document.getElementById('results-card').style.display = 'block';
+  }
+
+  // --- Calculator ---
+  let calcState = { display: '0', expr: '', operand: null, operator: null, newInput: true };
+
+  function updateCalc() {
+    document.getElementById('calc-display').textContent = calcState.display;
+    document.getElementById('calc-expr').textContent = calcState.expr;
+  }
+
+  function calcNum(n) {
+    if (calcState.newInput) {
+      calcState.display = n;
+      calcState.newInput = false;
+    } else {
+      calcState.display = calcState.display === '0' ? n : calcState.display + n;
+    }
+    updateCalc();
+  }
+
+  function calcDot() {
+    if (calcState.newInput) { calcState.display = '0.'; calcState.newInput = false; }
+    else if (!calcState.display.includes('.')) calcState.display += '.';
+    updateCalc();
+  }
+
+  function calcOp(op) {
+    const cur = parseFloat(calcState.display);
+    if (calcState.operand !== null && !calcState.newInput) {
+      const res = compute(calcState.operand, calcState.operator, cur);
+      calcState.display = formatResult(res);
+      calcState.operand = res;
+    } else {
+      calcState.operand = cur;
+    }
+    calcState.operator = op;
+    calcState.expr = calcState.display + ' ' + opSymbol(op);
+    calcState.newInput = true;
+    updateCalc();
+  }
+
+  function calcEqual() {
+    if (calcState.operator === null) return;
+    const cur = parseFloat(calcState.display);
+    const res = compute(calcState.operand, calcState.operator, cur);
+    calcState.expr = (calcState.expr || '') + ' ' + calcState.display + ' =';
+    calcState.display = formatResult(res);
+    calcState.operand = null;
+    calcState.operator = null;
+    calcState.newInput = true;
+    updateCalc();
+  }
+
+  function calcClear() {
+    calcState = { display: '0', expr: '', operand: null, operator: null, newInput: true };
+    updateCalc();
+  }
+
+  function calcSign() {
+    calcState.display = String(parseFloat(calcState.display) * -1);
+    updateCalc();
+  }
+
+  function calcPercent() {
+    calcState.display = String(parseFloat(calcState.display) / 100);
+    updateCalc();
+  }
+
+  function compute(a, op, b) {
+    if (op === '+') return a + b;
+    if (op === '-') return a - b;
+    if (op === '*') return a * b;
+    if (op === '/') return b === 0 ? NaN : a / b;
+    return b;
+  }
+
+  function opSymbol(op) {
+    return { '+': '+', '-': '−', '*': '×', '/': '÷' }[op] || op;
+  }
+
+  function formatResult(n) {
+    if (isNaN(n)) return 'خطأ';
+    if (!isFinite(n)) return 'خطأ';
+    const s = parseFloat(n.toPrecision(12));
+    return String(s);
+  }
+
+  // Register Service Worker (PWA)
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js')
+        .then(() => console.log('SW registered'))
+        .catch(err => console.log('SW error:', err));
+    });
+  }
+
+  // Keyboard support for calculator
+  document.addEventListener('keydown', e => {
+    if (document.getElementById('panel-calc').classList.contains('active')) {
+      if (e.key >= '0' && e.key <= '9') calcNum(e.key);
+      else if (e.key === '.') calcDot();
+      else if (e.key === '+') calcOp('+');
+      else if (e.key === '-') calcOp('-');
+      else if (e.key === '*') calcOp('*');
+      else if (e.key === '/') { e.preventDefault(); calcOp('/'); }
+      else if (e.key === 'Enter' || e.key === '=') calcEqual();
+      else if (e.key === 'Escape') calcClear();
+      else if (e.key === 'Backspace') {
+        if (!calcState.newInput && calcState.display.length > 1)
+          calcState.display = calcState.display.slice(0, -1);
+        else calcState.display = '0';
+        updateCalc();
+      }
+    }
+  });
+</script>
+</body>
+</html>
